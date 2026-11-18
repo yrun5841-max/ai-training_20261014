@@ -15,7 +15,7 @@ export default function ShufflePage() {
 }
 
 const buttonClass =
-  "inline-flex min-h-12 items-center gap-2 rounded-[10px] px-5 font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-12 items-center gap-2 rounded-xl px-5 font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40";
 
 async function Shuffle() {
   await io();
@@ -39,7 +39,7 @@ async function Shuffle() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
-          <h1 className="text-3xl font-bold">シャッフル結果</h1>
+          <h1 className="font-display text-3xl font-bold">シャッフル結果</h1>
           <p className="text-muted">
             {formatMonth(round.key)}の開催・申込者 {data.entries.length}人
             {groups.length > 0 && `・${groups.length}グループ`}・
@@ -52,7 +52,7 @@ async function Shuffle() {
           <form action={runShuffle}>
             <button
               disabled={!canShuffle}
-              className={`${buttonClass} border border-zinc-300 bg-surface font-medium dark:border-zinc-700`}
+              className={`${buttonClass} border border-line bg-surface font-medium`}
             >
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M16 3h5v5" />
@@ -75,7 +75,7 @@ async function Shuffle() {
         </div>
       </div>
 
-      {notice && <p className="rounded-[10px] bg-surface px-5 py-3.5 text-muted">{notice}</p>}
+      {notice && <p className="rounded-xl bg-surface px-5 py-3.5 text-muted">{notice}</p>}
 
       {warned > 0 && (
         <div role="status" className="flex gap-3 rounded-xl border border-primary bg-primary/10 px-5 py-4 text-primary-ink">
@@ -104,7 +104,7 @@ async function Shuffle() {
             }`}
           >
             <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-xl font-bold">グループ {i + 1}</h2>
+              <h2 className="font-display text-xl font-bold">グループ {i + 1}</h2>
               <span className="text-sm text-muted">{members.length}人</span>
             </div>
             {warnings.length === 0 ? (

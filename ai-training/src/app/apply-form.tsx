@@ -4,9 +4,9 @@ import { useActionState } from "react";
 import { apply, type ApplyState } from "./actions";
 
 const inputClass =
-  "min-h-12 w-full rounded-[10px] border border-zinc-300 bg-surface px-3.5 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 dark:border-zinc-700";
+  "min-h-12 w-full rounded-xl border border-line bg-background/60 px-3.5 text-base outline-none transition-colors focus:border-accent focus:bg-surface focus:ring-2 focus:ring-accent/30";
 
-const labelClass = "font-bold";
+const labelClass = "text-sm font-bold";
 
 export function ApplyForm({
   departments,
@@ -21,7 +21,7 @@ export function ApplyForm({
   const years = Array.from({ length: thisYear - 1980 + 1 }, (_, i) => thisYear - i);
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="name" className={labelClass}>
           名前
@@ -37,7 +37,7 @@ export function ApplyForm({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-[3fr_2fr] gap-3">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="department" className={labelClass}>
             部署
@@ -67,19 +67,13 @@ export function ApplyForm({
 
       <fieldset className="flex flex-col gap-1.5">
         <legend className={`${labelClass} mb-1.5`}>区分</legend>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {categories.map((c) => (
             <label
               key={c}
-              className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-zinc-300 px-2 text-sm font-medium transition-colors has-[:checked]:border-2 has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:checked]:text-accent-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 sm:text-base dark:border-zinc-700"
+              className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-line bg-background/60 px-2 text-sm font-medium transition-colors hover:border-accent has-[:checked]:border-accent-ink has-[:checked]:bg-accent-ink has-[:checked]:font-bold has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 has-[:focus-visible]:ring-offset-2 sm:text-base dark:has-[:checked]:text-zinc-950"
             >
-              <input
-                type="radio"
-                name="category"
-                value={c}
-                required
-                className="size-4 shrink-0 accent-[var(--accent)]"
-              />
+              <input type="radio" name="category" value={c} required className="sr-only" />
               {c}
             </label>
           ))}
@@ -87,14 +81,14 @@ export function ApplyForm({
       </fieldset>
 
       {state.error && (
-        <p role="alert" className="rounded-[10px] bg-primary/10 px-4 py-2.5 text-sm font-medium text-primary-ink">
+        <p role="alert" className="rounded-xl bg-primary/10 px-4 py-2.5 text-sm font-medium text-primary-ink">
           {state.error}
         </p>
       )}
 
       <button
         disabled={pending}
-        className="min-h-13 rounded-[10px] bg-accent-ink text-lg font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 dark:text-zinc-950"
+        className="mt-1 min-h-13 rounded-xl bg-accent-ink font-display text-lg font-bold text-white transition-[opacity,transform] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:opacity-60 dark:text-zinc-950"
       >
         {pending ? "送信中…" : "参加する！"}
       </button>

@@ -46,7 +46,7 @@ export function LoginButton() {
         type="button"
         onClick={handleClick}
         disabled={pending}
-        className="min-h-10 rounded-[10px] border border-zinc-300 bg-surface px-4 text-sm font-bold hover:border-primary hover:text-primary-ink disabled:opacity-60 dark:border-zinc-700"
+        className="min-h-10 rounded-xl border border-line bg-surface px-4 text-sm font-bold hover:border-primary hover:text-primary-ink disabled:opacity-60"
       >
         {pending ? "ログイン中…" : "Google でログイン"}
       </button>

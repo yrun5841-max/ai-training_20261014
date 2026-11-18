@@ -58,9 +58,15 @@ export function getCurrentRound(now = new Date(), overrides = defaultOverrides):
 
 /** "2026-11-20" → "11月20日（金）" */
 export function formatDate(date: string) {
+  const { day, weekday } = dateParts(date);
+  return `${day}（${weekday}）`;
+}
+
+/** "2026-12-18" → { day: "12月18日", weekday: "金" }（日付を大きく、曜日を小さく出すとき用） */
+export function dateParts(date: string) {
   const [year, month, day] = date.split("-").map(Number);
   const weekday = "日月火水木金土"[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-  return `${month}月${day}日（${weekday}）`;
+  return { day: `${month}月${day}日`, weekday };
 }
 
 /** "2026-11" → "11月" */

@@ -5,84 +5,101 @@ import { cancel } from "./actions";
 import { CategoryBadge } from "./category-badge";
 import { UserMenu } from "./user-menu";
 import { loadParticipantView, type ParticipantStatus } from "@/lib/participant";
-import { currentYear, formatDate, formatMonth, type Round } from "@/lib/schedule";
+import { currentYear, dateParts, formatDate, formatMonth, type Round } from "@/lib/schedule";
 import { categories, departments, type Entry } from "@/lib/store";
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <p className="text-xl font-bold">シャッフルランチ</p>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-5 sm:gap-8 sm:px-6 sm:py-8">
+      <header className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-display text-sm font-bold tracking-[0.3em] text-accent-ink">SHUFFLE LUNCH</p>
           <Suspense fallback={<div className="h-10 w-36" aria-busy="true" />}>
             <UserMenu />
           </Suspense>
         </div>
+        <h1 className="font-display text-[2.6rem] font-black leading-[1.15] tracking-tight text-primary-ink sm:text-6xl">
+          ランチで、
+          <br className="sm:hidden" />
+          はじめまして。
+        </h1>
       </header>
 
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
-        <section className="flex flex-col gap-1">
-          <p className="text-sm font-bold tracking-[0.3em] text-accent-ink">SHUFFLE LUNCH</p>
-          <h1 className="text-4xl font-black leading-tight tracking-tight text-primary-ink sm:text-5xl">
-            ランチで、はじめまして。
-          </h1>
-        </section>
-
-        <Suspense
-          fallback={<div className="h-96 rounded-2xl border border-line bg-surface" aria-busy="true" />}
-        >
-          <RoundCard />
-        </Suspense>
-      </main>
-    </div>
+      <Suspense fallback={<div className="h-96 rounded-3xl bg-surface" aria-busy="true" />}>
+        <Ticket />
+      </Suspense>
+    </main>
   );
 }
 
-async function RoundCard() {
+/** 今月の回を1枚のチケットとして表示する。右（スマホでは上）が日付の半券 */
+async function Ticket() {
   await io();
   const { round, applicantCount, me, status } = await loadParticipantView();
-
-  const facts = [
-    { label: "開催日", value: formatDate(round.eventDate) },
-    { label: "締め切り", value: formatDate(round.deadline) },
-    { label: "現在の申込者", value: `${applicantCount}人` },
-  ];
 
   return (
     <section
       aria-labelledby="this-month"
-      className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-8"
+      className="flex flex-col overflow-hidden rounded-3xl bg-surface sm:flex-row"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="this-month" className="text-2xl font-bold">
-          {formatMonth(round.key)}のシャッフルランチ
-        </h2>
-        <span
-          className={`rounded-full px-3 py-1 text-sm font-bold ${
-            round.isOpen ? "bg-accent/15 text-accent-ink" : "bg-primary/15 text-primary-ink"
-          }`}
-        >
-          {round.isOpen ? "募集中" : "締め切りました"}
-        </span>
+      <Stub round={round} applicantCount={applicantCount} />
+
+      <div className="flex flex-1 flex-col gap-5 p-5 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="this-month" className="font-display text-2xl font-bold">
+            {formatMonth(round.key)}のシャッフルランチ
+          </h2>
+          <span
+            className={`rounded-full px-3 py-0.5 text-sm font-bold ${
+              round.isOpen ? "bg-accent/15 text-accent-ink" : "bg-line text-muted"
+            }`}
+          >
+            {round.isOpen ? "募集中" : "締め切りました"}
+          </span>
+        </div>
+        <Status round={round} status={status} myId={me?.id} />
       </div>
-
-      <dl className="grid grid-cols-3 gap-2 sm:gap-3">
-        {facts.map(({ label, value }) => (
-          <div key={label} className="rounded-xl bg-background px-3 py-3 sm:px-4">
-            <dt className="text-xs text-muted sm:text-sm">{label}</dt>
-            <dd className="text-base font-bold sm:text-lg">{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <Status round={round} status={status} myId={me?.id} />
     </section>
+  );
+}
+
+function Stub({ round, applicantCount }: { round: Round; applicantCount: number }) {
+  const event = dateParts(round.eventDate);
+  const deadline = dateParts(round.deadline);
+
+  return (
+    <dl className="ticket-tear grid grid-cols-[1fr_1fr_auto] gap-x-4 gap-y-4 border-b-2 border-dashed border-line bg-primary/10 px-5 py-4 sm:order-last sm:w-56 sm:grid-cols-1 sm:content-start sm:border-b-0 sm:border-l-2 sm:px-6 sm:py-8">
+      <div>
+        <dt className="text-xs text-muted sm:text-sm">開催日</dt>
+        <dd className="font-display text-base font-black text-primary-ink sm:text-[1.75rem] sm:leading-snug">
+          {event.day}
+          <span className="text-xs font-bold sm:text-sm">（{event.weekday}）</span>
+        </dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted sm:text-sm">締め切り</dt>
+        <dd className="font-display text-base font-bold sm:text-xl">
+          {deadline.day}
+          <span className="text-xs sm:text-sm">（{deadline.weekday}）</span>
+        </dd>
+        <dd className="hidden text-xs text-muted sm:block">23:59まで</dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted sm:text-sm">申込者</dt>
+        <dd className="font-display text-base font-bold sm:text-xl">
+          {applicantCount}
+          <span className="text-sm">人</span>
+        </dd>
+      </div>
+    </dl>
   );
 }
 
 function Message({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl bg-background px-4 py-8 text-center text-lg font-bold">{children}</p>
+    <p className="rounded-2xl bg-background px-4 py-10 text-center font-display text-xl font-bold">
+      {children}
+    </p>
   );
 }
 
@@ -102,11 +119,18 @@ function Status({
       return <ApplyForm departments={departments} categories={categories} thisYear={currentYear()} />;
     case "applied":
       return (
-        <div className="flex flex-col items-center gap-3 rounded-xl bg-accent/10 px-4 py-8 text-center">
-          <p className="text-2xl font-bold text-accent-ink">申し込みました！</p>
+        <div className="flex flex-col items-center gap-3 py-2 text-center">
+          <div
+            aria-hidden="true"
+            className="stamp grid size-28 place-content-center rounded-full border-4 border-double border-primary font-display leading-tight text-primary-ink"
+          >
+            <span className="text-xs font-bold">{formatMonth(round.key)}</span>
+            <span className="text-2xl font-black">受付済</span>
+          </div>
+          <p className="mt-2 font-display text-2xl font-bold">申し込みました！</p>
           <p className="text-sm text-muted">締め切り後にグループが決まったら、この画面でお知らせします。</p>
           <form action={cancel}>
-            <button className="mt-2 min-h-11 rounded-[10px] border border-zinc-300 bg-surface px-5 text-sm hover:border-primary hover:text-primary-ink dark:border-zinc-700">
+            <button className="mt-1 min-h-11 rounded-xl border border-line bg-surface px-5 text-sm text-muted hover:border-primary hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
               申し込みを取り消す
             </button>
           </form>
@@ -142,35 +166,42 @@ function MyGroup({
   return (
     <section
       aria-labelledby="my-group"
-      className="flex flex-col gap-4 rounded-xl border-2 border-primary px-5 py-5 sm:px-6"
+      className="flex flex-col gap-3 rounded-2xl border-2 border-primary px-4 py-4 sm:px-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="my-group" className="text-xl font-bold text-primary-ink">
-          あなたのグループ（グループ {groupNumber}）
+        <h3 id="my-group" className="font-display text-xl font-bold text-primary-ink">
+          あなたのグループ
         </h3>
-        <p className="text-sm text-muted">{formatDate(round.eventDate)}</p>
+        <p className="font-display text-primary-ink">
+          グループ <span className="text-3xl font-black">{groupNumber}</span>
+        </p>
       </div>
       <ul className="flex flex-col">
-        {members.map((m) => (
-          <li
-            key={m.id}
-            className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3"
-          >
-            <div className="flex flex-col">
-              <span className="font-bold">
-                {m.name}
-                {m.id === myId && <span className="ml-2 text-sm text-accent-ink">（あなた）</span>}
-              </span>
-              <span className="text-sm text-muted">
-                {m.department}・{m.joinYear}年入社
-              </span>
-            </div>
-            <CategoryBadge category={m.category} />
-          </li>
-        ))}
+        {members.map((m) => {
+          const isMe = m.id === myId;
+          return (
+            <li
+              key={m.id}
+              className={`flex flex-wrap items-center justify-between gap-2 border-t border-line px-2 py-2.5 ${
+                isMe ? "rounded-lg border-transparent bg-accent/10" : ""
+              }`}
+            >
+              <div className="flex flex-col">
+                <span className="font-bold">
+                  {m.name}
+                  {isMe && <span className="ml-2 text-sm text-accent-ink">（あなた）</span>}
+                </span>
+                <span className="text-sm text-muted">
+                  {m.department}・{m.joinYear}年入社
+                </span>
+              </div>
+              <CategoryBadge category={m.category} />
+            </li>
+          );
+        })}
       </ul>
-      <p className="rounded-[10px] bg-background px-4 py-3 text-sm">
-        集合場所やお店は、メンバーで相談して決めてください。
+      <p className="text-sm text-muted">
+        {formatDate(round.eventDate)}のお昼に、集合場所やお店をメンバーで相談して決めてください。
       </p>
     </section>
   );

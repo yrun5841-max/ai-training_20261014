@@ -44,7 +44,7 @@ async function Entries() {
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-3xl font-bold">申込者一覧</h1>
+        <h1 className="font-display text-3xl font-bold">申込者一覧</h1>
         <p className="text-muted">
           {formatMonth(round.key)}の開催・締め切り {formatDate(round.deadline)}
           {round.isOpen ? "（受付中）" : "（締め切り済み）"}
@@ -55,12 +55,12 @@ async function Entries() {
         {stats.map(({ label, count }, i) => (
           <div key={label} className="rounded-xl border border-line bg-surface px-5 py-4">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className={`text-3xl font-bold ${i === 0 ? "text-primary-ink" : ""}`}>{count}人</dd>
+            <dd className={`font-display text-3xl font-bold ${i === 0 ? "text-primary-ink" : ""}`}>{count}人</dd>
           </div>
         ))}
       </dl>
 
-      <p className="rounded-[10px] bg-accent/10 px-5 py-3.5 text-accent-ink">{planMessage(entries)}</p>
+      <p className="rounded-xl bg-accent/10 px-5 py-3.5 text-accent-ink">{planMessage(entries)}</p>
 
       {byDepartment.length > 0 && (
         <ul aria-label="部署別の人数" className="flex flex-wrap gap-2">
